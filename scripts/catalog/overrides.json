@@ -1,0 +1,201 @@
+{
+  "_hinweis": "Manuelle Korrekturen für den Katalog. 'teams': Name/Region eines Teams aus der Ermittlerliste anpassen (Schlüssel = automatisch erzeugter Name). 'investigators': Zuordnung über den Ermittler-Text einer Folge. 'episodes': Zuordnung über die Folgennummer (z. B. \"168a\"). Werte bei investigators/episodes: team (endgültiger Teamname) und/oder city.",
+  "teams": {
+    "Faber, Bönisch, Dalay, Kossik, Pawlak, Herzog und Klasnić": {
+      "name": "Faber und Team"
+    },
+    "Lutz": {
+      "region": "Stuttgart"
+    },
+    "Faber, Bönisch, Krusenstern, Rettenbach, Mitschowski, Ziesing und Möller": {
+      "name": "Das Team (Sonderfolge)"
+    }
+  },
+  "investigators": {
+    "Bergmann": {
+      "team": "Bergmann"
+    },
+    "Buvak und Hammermann": {
+      "team": "Buvak und Hammermann"
+    }
+  },
+  "episodes": {
+    "1115": {
+      "team": "Das Team (Sonderfolge)"
+    }
+  },
+  "_hinweis_lineups": "'lineups': zusammengefasste Teams nach Besetzung aufteilen. Schlüssel = Team im Katalog, darin neuer Teamname -> Ermittler-Texte der Folgen (Vergleich ohne Groß-/Kleinschreibung, Akzente, führendes '|' und Klammerzusätze; bei gemeinsamen Folgen zählt der Teil vor/nach ' / '). Folgen ohne passende Besetzung bleiben beim ursprünglichen Team und erscheinen im Bericht.",
+  "lineups": {
+    "Faber und Team": {
+      "Faber, Bönisch, Dalay und Kossik": [
+        "Faber, Bönisch, Dalay und Kossik"
+      ],
+      "Faber, Bönisch und Dalay": [
+        "Faber, Bönisch und Dalay"
+      ],
+      "Faber, Bönisch, Dalay und Pawlak": [
+        "Faber, Bönisch, Dalay und Pawlak",
+        "Faber"
+      ],
+      "Faber, Bönisch, Pawlak und Herzog": [
+        "Faber, Bönisch, Pawlak und Herzog"
+      ],
+      "Faber, Pawlak und Herzog": [
+        "Faber, Pawlak und Herzog"
+      ],
+      "Faber und Herzog": [
+        "Faber und Herzog"
+      ],
+      "Faber und Kossik": [
+        "Faber und Kossik"
+      ]
+    },
+    "Borowski, Jung, Brandt und Sahin": {
+      "Borowski und Jung": [
+        "Borowski und Jung"
+      ],
+      "Borowski": [
+        "Borowski"
+      ],
+      "Borowski und Brandt": [
+        "Borowski und Brandt"
+      ],
+      "Borowski und Şahin": [
+        "Borowski und Sahin"
+      ]
+    },
+    "Falke, Lorenz, Grosz und Schmitt": {
+      "Falke und Lorenz": [
+        "Falke und Lorenz"
+      ],
+      "Falke und Grosz": [
+        "Falke und Grosz"
+      ],
+      "Falke": [
+        "Falke"
+      ],
+      "Falke und Schmitt": [
+        "Falke und Schmitt"
+      ]
+    },
+    "Odenthal, Kopper und Stern": {
+      "Odenthal": [
+        "Odenthal"
+      ],
+      "Odenthal und Kopper": [
+        "Odenthal und Kopper"
+      ],
+      "Odenthal, Kopper und Stern": [
+        "Odenthal, Kopper und Stern"
+      ],
+      "Odenthal und Stern": [
+        "Odenthal und Stern"
+      ]
+    },
+    "Gorniak, Winkler und Schnabel": {
+      "Sieland, Gorniak und Schnabel": [
+        "Sieland, Gorniak und Schnabel",
+        "Sieland, Gorniak, Mohr und Schnabel"
+      ],
+      "Gorniak, Winkler und Schnabel": [
+        "Gorniak, Winkler und Schnabel"
+      ],
+      "Winkler und Schnabel": [
+        "Winkler und Schnabel"
+      ]
+    },
+    "Karow, Rubin und Bonard": {
+      "Rubin und Karow": [
+        "Rubin und Karow"
+      ],
+      "Karow": [
+        "Karow"
+      ],
+      "Karow und Bonard": [
+        "Karow und Bonard"
+      ]
+    },
+    "Voss, Ringelhahn und Rathgeber": {
+      "Voss und Ringelhahn": [
+        "Voss und Ringelhahn",
+        "Voss, Ringelhahn, Goldwasser, Fleischer und Schatz"
+      ],
+      "Voss": [
+        "Voss"
+      ],
+      "Voss und Rathgeber": [
+        "Voss und Rathgeber"
+      ]
+    },
+    "Flemming, Koch und Ballauf": {
+      "Flemming, Koch und Ballauf": [
+        "Flemming, Koch und Ballauf"
+      ],
+      "Flemming und Koch": [
+        "Flemming und Koch"
+      ]
+    },
+    "Berlinger und Rascher": {
+      "Berlinger": [
+        "Berlinger"
+      ],
+      "Berlinger und Rascher": [
+        "Berlinger und Rascher"
+      ]
+    },
+    "Blum und Perlmann": {
+      "Blum": [
+        "Blum"
+      ],
+      "Blum und Perlmann": [
+        "Blum und Perlmann",
+        "Blum, Perlmann und Flückiger",
+        "Blum, Perlmann und Lüthi"
+      ]
+    },
+    "Dellwo und Sänger": {
+      "Dellwo und Sänger": [
+        "Dellwo und Sänger"
+      ],
+      "Dellwo": [
+        "Dellwo"
+      ],
+      "Sänger": [
+        "Sänger"
+      ]
+    },
+    "Eisner und Fellner": {
+      "Eisner": [
+        "Eisner"
+      ],
+      "Eisner und Fellner": [
+        "Eisner und Fellner"
+      ]
+    },
+    "Lindholm und Schmitz": {
+      "Lindholm": [
+        "Lindholm"
+      ],
+      "Lindholm und Schmitz": [
+        "Lindholm und Schmitz"
+      ]
+    },
+    "Lürsen und Stedefreund": {
+      "Lürsen": [
+        "Lürsen"
+      ],
+      "Lürsen und Stedefreund": [
+        "Lürsen und Stedefreund"
+      ]
+    },
+    "Ritter und Stark": {
+      "Hellmann und Ritter": [
+        "Hellmann und Ritter"
+      ],
+      "Ritter und Stark": [
+        "Ritter und Stark",
+        "Stark"
+      ]
+    }
+  }
+}

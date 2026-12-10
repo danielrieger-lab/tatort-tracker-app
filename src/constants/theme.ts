@@ -1,55 +1,51 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
 import '@/global.css';
 
 import { Platform } from 'react-native';
 
-export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
+// Farben der PWA (Version 2): Lila statt Schwarz als Grundfläche. Es gibt nur dieses eine Schema.
+const PwaColors = {
+  text: '#ffffff',
+  textSecondary: '#d8dfd4',
+  background: '#32175a',
+  /** Karten */
+  backgroundElement: 'rgba(255, 255, 255, 0.08)',
+  /** gedrückt, Trennlinien */
+  backgroundSelected: 'rgba(255, 255, 255, 0.14)',
+  border: 'rgba(255, 255, 255, 0.22)',
+  /** Buttons und Flächen */
+  accent: '#35185a',
+  /** Hintergrund des Folgen-Dialogs */
+  sheet: '#35185a',
+  cardBorder: 'rgba(255, 255, 255, 0.18)',
+  /** gesehene Folgen in der Liste */
+  viewed: 'rgba(53, 24, 90, 0.35)',
+  viewedBorder: 'rgba(255, 255, 255, 0.28)',
+  /** Eingabefelder */
+  input: 'rgba(16, 22, 18, 0.55)',
+  inputBorder: 'rgba(244, 241, 232, 0.28)',
+  /** Navigationsleiste (Pille) und Symbole darin */
+  nav: '#a276cf',
+  navIcon: '#2e1456',
+  /** Statistik-Menü und Profilbild-Ring auf der Profilseite */
+  menu: '#9f75ce',
+  /** Bedienfeld auf der Social-Seite */
+  panel: '#5a4079',
+  /** dunkle Schrift auf hellem Lila (Freundeskarten) */
+  onNav: '#291344',
+  onAccent: '#ffffff',
+  danger: '#ff9b9b',
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export const Colors = { light: PwaColors, dark: PwaColors } as const;
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+export type ThemeColor = keyof typeof PwaColors;
+
+/** Futura wie in der PWA: "Black" für Überschriften und Buttons, "Light" für Fließtext. */
+export const Fonts = {
+  black: 'FuturaBlack',
+  light: 'FuturaLight',
+  mono: Platform.select({ ios: 'ui-monospace', web: 'var(--font-mono)', default: 'monospace' }),
+} as const;
 
 export const Spacing = {
   half: 2,
@@ -61,5 +57,4 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;

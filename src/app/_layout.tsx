@@ -1,18 +1,69 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { useFonts } from 'expo-font';
+import { DarkTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { Colors, Fonts } from '@/constants/theme';
+import { SessionProvider, useSession } from '@/providers/session-provider';
 
 SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+const light = { fontFamily: Fonts.light, fontWeight: 'normal' } as const;
+const black = { fontFamily: Fonts.black, fontWeight: 'normal' } as const;
+
+// Navigationsthema im PWA-Design: schwarz, weiß, Futura
+const PwaTheme: Theme = {
+  dark: true,
+  colors: {
+    ...DarkTheme.colors,
+    primary: Colors.dark.text,
+    background: Colors.dark.background,
+    card: Colors.dark.background,
+    text: Colors.dark.text,
+    border: Colors.dark.border,
+  },
+  fonts: { regular: light, medium: black, bold: black, heavy: black },
+};
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    [Fonts.black]: require('@/assets/fonts/FuturaBlack.ttf'),
+    [Fonts.light]: require('@/assets/fonts/FuturaLight.ttf'),
+  });
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
+    <ThemeProvider value={PwaTheme}>
+      <StatusBar style="light" />
+      <SessionProvider>
+        <RootNavigator fontsReady={fontsLoaded || !!fontError} />
+      </SessionProvider>
     </ThemeProvider>
+  );
+}
+
+function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
+  const { session, isLoading } = useSession();
+  const ready = fontsReady && !isLoading;
+
+  useEffect(() => {
+    if (ready) {
+      SplashScreen.hideAsync();
+    }
+  }, [ready]);
+
+  if (!ready) {
+    return null;
+  }
+
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.dark.background } }}>
+      <Stack.Protected guard={!!session}>
+        <Stack.Screen name="(app)" />
+      </Stack.Protected>
+      <Stack.Protected guard={!session}>
+        <Stack.Screen name="sign-in" />
+      </Stack.Protected>
+    </Stack>
   );
 }

@@ -1,0 +1,8 @@
+{
+  "_hinweis": "Team (Name wie im Katalog) -> Bilddatei ohne .webp. Nur nötig, wenn der Dateiname nicht aus dem Teamnamen folgt. Bei mehreren Besetzungen das Bild der jüngsten.",
+  "overrides": {
+    "Odenthal und Stern": "stern-und-odenthal",
+    "Bienzle und Gächter": "bienzle",
+    "Burg und Gertsch": "von-burg-und-gertsch"
+  }
+}
