@@ -4,8 +4,9 @@ export type Friend = {
   id: string;
   displayName: string;
   avatar: string | null;
+  memberNumber: number | null;
   /** gesehene Folgen des Freundes (für Dienstgrad und Fortschritt) */
-  seen: { episodeId: number; watchCount: number }[];
+  seen: { episodeId: number; watchCount: number; overall: number | null }[];
 };
 
 export type FriendComment = {
@@ -24,11 +25,18 @@ export async function fetchMyFriendCode(userId: string): Promise<string | null> 
 }
 
 async function fetchProfiles(ids: string[]) {
-  if (ids.length === 0) return new Map<string, { displayName: string; avatar: string | null }>();
-  const { data, error } = await supabase.from('profiles').select('id, display_name, avatar').in('id', ids);
+  if (ids.length === 0) return new Map<string, { displayName: string; avatar: string | null; memberNumber: number | null }>();
+  const { data, error } = await supabase.from('profiles').select('*').in('id', ids); // "*": funktioniert auch, solange neuere Spalten fehlen
   if (error) throw new Error(error.message);
   return new Map(
-    (data ?? []).map((row) => [row.id as string, { displayName: row.display_name as string, avatar: (row.avatar as string | null) ?? null }])
+    (data ?? []).map((row) => [
+      row.id as string,
+      {
+        displayName: row.display_name as string,
+        avatar: (row.avatar as string | null | undefined) ?? null,
+        memberNumber: (row.member_number as number | null | undefined) ?? null,
+      },
+    ])
   );
 }
 
@@ -41,11 +49,15 @@ export async function fetchFriends(userId: string): Promise<Friend[]> {
     ids.map(async (id) => {
       const { data: rows, error: seenError } = await supabase
         .from('ratings')
-        .select('episode_id, watch_count')
+        .select('episode_id, watch_count, overall')
         .eq('user_id', id)
         .gt('watch_count', 0);
       if (seenError) throw new Error(seenError.message);
-      return (rows ?? []).map((row) => ({ episodeId: row.episode_id as number, watchCount: row.watch_count as number }));
+      return (rows ?? []).map((row) => ({
+        episodeId: row.episode_id as number,
+        watchCount: row.watch_count as number,
+        overall: row.overall == null ? null : Number(row.overall),
+      }));
     })
   );
   return ids
@@ -53,6 +65,7 @@ export async function fetchFriends(userId: string): Promise<Friend[]> {
       id,
       displayName: profiles.get(id)?.displayName ?? 'Unbekannt',
       avatar: profiles.get(id)?.avatar ?? null,
+      memberNumber: profiles.get(id)?.memberNumber ?? null,
       seen: seenByFriend[index],
     }))
     .sort((a, b) => a.displayName.localeCompare(b.displayName, 'de'));

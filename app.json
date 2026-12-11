@@ -40,7 +40,7 @@
         "expo-image-picker",
         {
           "photosPermission": "Tatort Tracker braucht Zugriff auf deine Fotos, damit du ein Profilbild auswählen kannst.",
-          "cameraPermission": false,
+          "cameraPermission": "Tatort Tracker braucht die Kamera, damit du ein Foto deines Auges als Profilbild aufnehmen kannst.",
           "microphonePermission": false
         }
       ]

@@ -1,17 +1,19 @@
 import { Image } from 'expo-image';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, Share, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, Share, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useFloatingTabBarInset } from '@/components/pwa-tab-bar';
+import { FriendCard } from '@/components/social/friend-card';
 import { ThemedText } from '@/components/themed-text';
 import { Fonts, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useCatalog } from '@/hooks/use-catalog';
 import { useTheme } from '@/hooks/use-theme';
 import { todayIso } from '@/lib/catalog';
 import { addFriend, type Friend, fetchFriends, fetchMyFriendCode, formatFriendCode, removeFriend } from '@/lib/social';
-import { formatPercent, seenSummary } from '@/lib/statistics';
+import { sharedHighlights } from '@/lib/shared-highlights';
+import { fetchStatRatings, formatPercent, type StatRating, seenSummary } from '@/lib/statistics';
 import { useSession } from '@/providers/session-provider';
 
 export default function SocialScreen() {
@@ -21,21 +23,28 @@ export default function SocialScreen() {
   const { session } = useSession();
   const userId = session?.user.id;
   const { episodes } = useCatalog();
+  const { width: screenWidth } = useWindowDimensions();
   const [myCode, setMyCode] = useState<string | null>(null);
   const [friends, setFriends] = useState<Friend[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const [status, setStatus] = useState<{ text: string; error?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [myRatings, setMyRatings] = useState<StatRating[]>([]);
 
   const today = todayIso();
 
   const load = useCallback(async () => {
     if (!userId) return;
     try {
-      const [codeResult, friendList] = await Promise.all([fetchMyFriendCode(userId), fetchFriends(userId)]);
+      const [codeResult, friendList, ownRatings] = await Promise.all([
+        fetchMyFriendCode(userId),
+        fetchFriends(userId),
+        fetchStatRatings(userId),
+      ]);
       setMyCode(codeResult);
       setFriends(friendList);
+      setMyRatings(ownRatings);
       setLoadError(null);
     } catch (err) {
       setLoadError((err as Error).message);
@@ -93,7 +102,45 @@ export default function SocialScreen() {
         automaticallyAdjustKeyboardInsets
         scrollIndicatorInsets={{ bottom: bottomInset }}
         contentContainerStyle={[styles.content, { paddingTop: insets.top + Spacing.four, paddingBottom: bottomInset + Spacing.four }]}>
-        {/* Eigener Freundescode ganz oben */}
+        {/* Überschrift ganz oben */}
+        <View style={styles.header}>
+          <ThemedText style={styles.eyebrow}>Gemeinsam schauen</ThemedText>
+          <ThemedText style={styles.title}>Social</ThemedText>
+        </View>
+
+        {/* Visitenkarten der Freunde */}
+        {friends && friends.length > 0 && (() => {
+          const available = Math.min(screenWidth, MaxContentWidth) - 40;
+          // bei mehreren Freunden ragt die nächste Karte ein Stück herein
+          const cardWidth = friends.length > 1 ? available - 28 : available;
+          return (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              snapToInterval={cardWidth + 12}
+              decelerationRate="fast"
+              style={styles.cards}
+              contentContainerStyle={styles.cardsContent}
+              accessibilityLabel="Visitenkarten deiner Freunde">
+              {friends.map((friend) => {
+                const progress = seenSummary(episodes ?? [], friend.seen, today);
+                return (
+                  <FriendCard
+                    key={friend.id}
+                    width={cardWidth}
+                    displayName={friend.displayName}
+                    avatar={friend.avatar}
+                    memberNumber={friend.memberNumber}
+                    rank={progress.rank}
+                    highlights={sharedHighlights(episodes ?? [], myRatings, friend.seen)}
+                  />
+                );
+              })}
+            </ScrollView>
+          );
+        })()}
+
+        {/* Eigener Freundescode */}
         <View style={styles.codeBlock}>
           <ThemedText style={styles.eyebrow}>Dein Freundescode</ThemedText>
           {myCode ? (
@@ -110,14 +157,6 @@ export default function SocialScreen() {
           ) : (
             <ActivityIndicator color={theme.text} style={styles.codeLoading} />
           )}
-        </View>
-
-        <View style={styles.header}>
-          <ThemedText style={styles.eyebrow}>Gemeinsam schauen</ThemedText>
-          <ThemedText style={styles.title}>Social</ThemedText>
-          <ThemedText themeColor="textSecondary" style={styles.intro}>
-            Füge Freunde über ihren sechsstelligen Freundescode hinzu. Freunde sehen deine Kommentare zu den Folgen.
-          </ThemedText>
         </View>
 
         <View style={[styles.panel, { backgroundColor: theme.panel }]}>
@@ -204,6 +243,13 @@ const styles = StyleSheet.create({
     maxWidth: MaxContentWidth,
     alignSelf: 'center',
   },
+  cards: {
+    marginHorizontal: -20,
+  },
+  cardsContent: {
+    paddingHorizontal: 20,
+    gap: 12,
+  },
   codeBlock: {
     alignItems: 'center',
     gap: Spacing.one,
@@ -235,10 +281,6 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.black,
     fontSize: 44,
     lineHeight: 46,
-  },
-  intro: {
-    fontSize: 17,
-    lineHeight: 24,
   },
   panel: {
     padding: 24,

@@ -4,14 +4,17 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { IrisCropper } from '@/components/profile/iris-cropper';
+import { ProfileSheet } from '@/components/profile/profile-sheet';
 import { StatModal } from '@/components/profile/stat-modal';
 import { useFloatingTabBarInset } from '@/components/pwa-tab-bar';
 import { ThemedText } from '@/components/themed-text';
+import { formatMemberNumber, RING_INNER, RING_IRIS, RING_OUTER } from '@/constants/avatar';
 import { Fonts, Spacing } from '@/constants/theme';
 import { useProfile } from '@/hooks/use-profile';
 import { useStatistics } from '@/hooks/use-statistics';
 import { useTheme } from '@/hooks/use-theme';
-import { pickAndSaveAvatar } from '@/lib/avatar';
+import { chooseAvatarSource, type CropRect, loadAvatarImage, saveAvatarCrop, type SourceImage } from '@/lib/avatar';
 import { todayIso } from '@/lib/catalog';
 import {
   averageOverall,
@@ -32,19 +35,19 @@ const MENU: MenuKey[] = ['best', 'worst', 'teams', 'worstTeams', 'cities', 'wors
 // Maße der PWA (Mobilansicht)
 const LINE_Y = 115;
 const RADAR = 230;
-const RING_OUTER = 210;
-const RING_INNER = 150;
 
 export default function ProfileScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const bottomInset = useFloatingTabBarInset();
   const { session, signOut } = useSession();
-  const { profile, setAvatar } = useProfile();
+  const { profile, setAvatar, saveDisplayName } = useProfile();
+  const [profileOpen, setProfileOpen] = useState(false);
   const { episodes, ratings, error } = useStatistics();
   const [open, setOpen] = useState<MenuKey | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [savingAvatar, setSavingAvatar] = useState(false);
+  const [cropImage, setCropImage] = useState<SourceImage | null>(null);
 
   const summary = useMemo(
     () => (episodes && ratings ? seenSummary(episodes, ratings, todayIso()) : null),
@@ -64,14 +67,29 @@ export default function ProfileScreen() {
       setStatus('Profilbilder sind noch nicht eingerichtet (Datenbank-Migration fehlt).');
       return;
     }
-    setSavingAvatar(true);
     setStatus(null);
+    const source = await chooseAvatarSource();
+    if (!source) return;
+    setSavingAvatar(true);
     try {
-      const avatar = await pickAndSaveAvatar(session.user.id);
-      if (avatar) {
-        setAvatar(avatar);
-        setStatus('Profilbild gespeichert.');
-      }
+      const image = await loadAvatarImage(source);
+      if (image) setCropImage(image);
+    } catch (err) {
+      setStatus((err as Error).message);
+    } finally {
+      setSavingAvatar(false);
+    }
+  };
+
+  const saveCrop = async (crop: CropRect) => {
+    if (!session || !cropImage) return;
+    const image = cropImage;
+    setCropImage(null);
+    setSavingAvatar(true);
+    try {
+      const avatar = await saveAvatarCrop(session.user.id, image, crop);
+      setAvatar(avatar);
+      setStatus('Profilbild gespeichert.');
     } catch (err) {
       setStatus((err as Error).message);
     } finally {
@@ -97,6 +115,11 @@ export default function ProfileScreen() {
               {rank.short} <ThemedText style={[styles.username, styles.usernameName]}>{profile?.displayName ?? '…'}</ThemedText>
             </ThemedText>
             <ThemedText style={styles.rankTitle}>{rank.title}</ThemedText>
+            {profile?.memberNumber != null && (
+              <ThemedText style={styles.memberNumber} accessibilityLabel={`Mitgliedsnummer ${formatMemberNumber(profile.memberNumber)}`}>
+                {formatMemberNumber(profile.memberNumber)}
+              </ThemedText>
+            )}
           </View>
 
           <Pressable
@@ -114,6 +137,8 @@ export default function ProfileScreen() {
             ) : (
               <View style={styles.core} />
             )}
+            {/* Dritter, kleinster Kreis: umschließt die Iris wie im Tatort-Vorspann */}
+            <View pointerEvents="none" style={[styles.ring, styles.ringIris]} />
             {savingAvatar && <ActivityIndicator style={styles.avatarSpinner} color={theme.text} />}
           </Pressable>
           {/* Senkrechte Linie durch die Radar-Mitte, endet am Menü */}
@@ -139,8 +164,12 @@ export default function ProfileScreen() {
           ))}
         </View>
 
-        <Pressable accessibilityRole="button" onPress={signOut} style={({ pressed }) => [styles.logout, pressed && styles.menuPressed]}>
-          <ThemedText type="smallBold">Abmelden</ThemedText>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint="Anzeigename ändern oder abmelden"
+          onPress={() => setProfileOpen(true)}
+          style={({ pressed }) => [styles.logout, pressed && styles.menuPressed]}>
+          <ThemedText type="smallBold">Profil</ThemedText>
         </Pressable>
 
         {(status || error) && (
@@ -150,6 +179,15 @@ export default function ProfileScreen() {
         )}
       </ScrollView>
 
+      <ProfileSheet
+        visible={profileOpen}
+        displayName={profile?.displayName ?? ''}
+        email={session?.user.email ?? null}
+        onSaveName={saveDisplayName}
+        onSignOut={signOut}
+        onClose={() => setProfileOpen(false)}
+      />
+      <IrisCropper image={cropImage} onCancel={() => setCropImage(null)} onConfirm={saveCrop} />
       <StatModal
         title={open == null ? null : open === 'average' ? 'Durchschnitt' : RANKINGS[open].title}
         entries={entries}
@@ -210,6 +248,13 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 14,
   },
+  memberNumber: {
+    marginTop: 8,
+    fontFamily: Fonts.black,
+    fontSize: 12,
+    lineHeight: 15,
+    letterSpacing: 2,
+  },
   radar: {
     position: 'absolute',
     right: 0,
@@ -233,6 +278,11 @@ const styles = StyleSheet.create({
     width: RING_INNER,
     height: RING_INNER,
     borderRadius: RING_INNER / 2,
+  },
+  ringIris: {
+    width: RING_IRIS,
+    height: RING_IRIS,
+    borderRadius: RING_IRIS / 2,
   },
   core: {
     width: RING_INNER,
