@@ -35,11 +35,11 @@ jobs:
           node-version: 22
           cache: npm
 
-      - uses: actions/setup-java@v4
+      # kein Gradle-Cache: das Android-Projekt entsteht erst beim Prebuild weiter unten
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
-          cache: gradle
 
       - name: Abhängigkeiten installieren
         run: npm ci
