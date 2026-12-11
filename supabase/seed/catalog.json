@@ -1,10 +1,10 @@
 {
- "generatedAt": "2026-12-10T15:58:51.533Z",
+ "generatedAt": "2026-12-11T13:06:02.472Z",
  "source": {
   "license": "CC BY-SA 4.0",
   "attribution": "Daten aus der deutschsprachigen Wikipedia (Liste der Tatort-Folgen, Liste der Tatort-Ermittler und Folgenartikel)",
   "lists": {
-   "Liste der Tatort-Folgen": "2026-12-06T20:27:12Z",
+   "Liste der Tatort-Folgen": "2026-12-10T16:09:44Z",
    "Liste der Tatort-Ermittler": "2026-12-07T16:59:48Z"
   }
  },
@@ -695,6 +695,12 @@
   },
   {
    "name": "Karow und Bonard",
+   "region": "Berlin",
+   "broadcaster": "RBB",
+   "wikipedia_title": "Robert Karow"
+  },
+  {
+   "name": "Karow und Stark",
    "region": "Berlin",
    "broadcaster": "RBB",
    "wikipedia_title": "Robert Karow"
@@ -122388,6 +122394,42 @@
      "role": "Vanessa Seifert"
     }
    ]
+  },
+  {
+   "episode_number": 1356,
+   "episode_suffix": "",
+   "orf_exclusive": false,
+   "title": "Verachtung",
+   "broadcaster": "NDR",
+   "air_date": "2027-01-17",
+   "investigators": "Falke und Schmitt",
+   "teams": [
+    {
+     "team": "Falke und Schmitt",
+     "city": "Hamburg"
+    }
+   ],
+   "notes": null,
+   "wikipedia_title": "Tatort: Verachtung",
+   "cast": []
+  },
+  {
+   "episode_number": 1357,
+   "episode_suffix": "",
+   "orf_exclusive": false,
+   "title": "Zwei minus Eins gleich Null",
+   "broadcaster": "RBB",
+   "air_date": "2027-01-24",
+   "investigators": "Karow und Stark",
+   "teams": [
+    {
+     "team": "Karow und Stark",
+     "city": "Berlin"
+    }
+   ],
+   "notes": null,
+   "wikipedia_title": "Tatort: Zwei minus Eins gleich Null",
+   "cast": []
   }
  ]
 }
