@@ -1,5 +1,8 @@
 # Baut eine installierbare APK zum Testen auf dem Android-Handy.
 # Start: GitHub → Actions → "Android-Build (APK)" → "Run workflow".
+# Die APK wird als GitHub-Release veröffentlicht und ist ohne GitHub-Konto herunterladbar:
+#   https://github.com/danielrieger-lab/tatort-tracker-app/releases/latest/download/TatortTracker.apk
+# (Achtung: Das Repo ist öffentlich – jeder mit dem Link kann die APK laden.)
 # Signiert mit dem Debug-Schlüssel aus der Expo-Vorlage: zum direkten Installieren gedacht,
 # nicht für den Play Store. Benötigte Repository-Secrets (gibt es schon für den iOS-Build):
 #   EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY
@@ -7,6 +10,9 @@ name: Android-Build (APK)
 
 on:
   workflow_dispatch:
+
+permissions:
+  contents: write # zum Anlegen des Releases
 
 concurrency:
   group: android-build
@@ -52,8 +58,24 @@ jobs:
         # nur arm64 (alle aktuellen Handys) – spart etwa die Hälfte der Bauzeit
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a
 
+      - name: APK umbenennen
+        run: cp android/app/build/outputs/apk/release/app-release.apk TatortTracker.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: TatortTracker-apk
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: TatortTracker.apk
           retention-days: 14
+
+      - name: Als Release veröffentlichen (Download ohne GitHub-Konto)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-${{ github.run_number }}"
+          gh release create "$TAG" TatortTracker.apk \
+            --target "${{ github.sha }}" \
+            --title "Android-Test ${{ github.run_number }} ($(date -u +%d.%m.%Y))" \
+            --notes "APK zum direkten Installieren (Test-Signatur, nicht für den Play Store). Commit ${GITHUB_SHA::7}." \
+            --latest
+          echo "### Download ohne GitHub-Konto" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/${{ github.repository }}/releases/latest/download/TatortTracker.apk" >> "$GITHUB_STEP_SUMMARY"
