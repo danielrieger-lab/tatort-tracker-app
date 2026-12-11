@@ -11,7 +11,7 @@ import { useCatalog } from '@/hooks/use-catalog';
 import { useTheme } from '@/hooks/use-theme';
 import { todayIso } from '@/lib/catalog';
 import { addFriend, type Friend, fetchFriends, fetchMyFriendCode, formatFriendCode, removeFriend } from '@/lib/social';
-import { rankFor } from '@/lib/statistics';
+import { formatPercent, seenSummary } from '@/lib/statistics';
 import { useSession } from '@/providers/session-provider';
 
 export default function SocialScreen() {
@@ -29,7 +29,6 @@ export default function SocialScreen() {
   const [busy, setBusy] = useState(false);
 
   const today = todayIso();
-  const airedCount = episodes ? episodes.filter((e) => !e.airDate || e.airDate <= today).length : 0;
 
   const load = useCallback(async () => {
     if (!userId) return;
@@ -160,8 +159,8 @@ export default function SocialScreen() {
           <ThemedText themeColor="textSecondary">Noch keine Freunde. Teile deinen Code oder gib den Code eines Freundes ein.</ThemedText>
         ) : (
           friends.map((friend) => {
-            const percent = airedCount ? (friend.ratedCount / airedCount) * 100 : 0;
-            const rank = rankFor(percent);
+            const progress = seenSummary(episodes ?? [], friend.seen, today);
+            const { rank } = progress;
             return (
               <View key={friend.id} style={[styles.friend, { backgroundColor: theme.nav }]}>
                 {friend.avatar ? (
@@ -175,7 +174,7 @@ export default function SocialScreen() {
                   </ThemedText>
                   <ThemedText style={[styles.friendRank, { color: theme.onNav }]}>{rank.title}</ThemedText>
                   <ThemedText style={[styles.friendProgress, { color: theme.onNav }]}>
-                    {percent.toFixed(1).replace('.', ',')} % · {friend.ratedCount}/{airedCount.toLocaleString('de-DE')} Fällen
+                    {formatPercent(progress.percent)} · {progress.rated}/{progress.total.toLocaleString('de-DE')} Fällen
                   </ThemedText>
                 </View>
                 <Pressable

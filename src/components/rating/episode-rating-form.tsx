@@ -20,7 +20,7 @@ type Props = {
 /** Reiter "Bewertung": Bewertungsmatrix (Zustand und Speichern liegen auf der Folgenseite). */
 export function EpisodeRatingForm({ state, cast }: Props) {
   const theme = useTheme();
-  const { rating, update, isLoading, loadError, status, retry } = state;
+  const { rating, update, privateNote, setPrivateNote, isLoading, loadError, status, retry } = state;
 
   if (isLoading) {
     return <ActivityIndicator color={theme.text} />;
@@ -85,6 +85,24 @@ export function EpisodeRatingForm({ state, cast }: Props) {
         cast={cast}
         onChange={(hatedCharacter) => update({ hatedCharacter })}
       />
+
+      <Divider />
+      <View style={styles.noteBlock}>
+        <ThemedText style={styles.noteTitle}>Private Notizen</ThemedText>
+        <ThemedText type="small" themeColor="textSecondary">
+          Nur für dich sichtbar
+        </ThemedText>
+        <TextInput
+          value={privateNote}
+          onChangeText={setPrivateNote}
+          multiline
+          placeholder="Notiz eingeben"
+          placeholderTextColor={theme.textSecondary}
+          maxLength={5000}
+          accessibilityLabel="Private Notizen"
+          style={[styles.note, { backgroundColor: theme.input, borderColor: theme.inputBorder, color: theme.text }]}
+        />
+      </View>
 
 
       <SaveStatusLine status={status} onRetry={retry} />

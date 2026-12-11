@@ -4,7 +4,8 @@ export type Friend = {
   id: string;
   displayName: string;
   avatar: string | null;
-  ratedCount: number;
+  /** gesehene Folgen des Freundes (für Dienstgrad und Fortschritt) */
+  seen: { episodeId: number; watchCount: number }[];
 };
 
 export type FriendComment = {
@@ -36,10 +37,15 @@ export async function fetchFriends(userId: string): Promise<Friend[]> {
   if (error) throw new Error(error.message);
   const ids = (data ?? []).map((row) => row.friend_id as string);
   const profiles = await fetchProfiles(ids);
-  const counts = await Promise.all(
+  const seenByFriend = await Promise.all(
     ids.map(async (id) => {
-      const { count } = await supabase.from('ratings').select('episode_id', { count: 'exact', head: true }).eq('user_id', id);
-      return count ?? 0;
+      const { data: rows, error: seenError } = await supabase
+        .from('ratings')
+        .select('episode_id, watch_count')
+        .eq('user_id', id)
+        .gt('watch_count', 0);
+      if (seenError) throw new Error(seenError.message);
+      return (rows ?? []).map((row) => ({ episodeId: row.episode_id as number, watchCount: row.watch_count as number }));
     })
   );
   return ids
@@ -47,7 +53,7 @@ export async function fetchFriends(userId: string): Promise<Friend[]> {
       id,
       displayName: profiles.get(id)?.displayName ?? 'Unbekannt',
       avatar: profiles.get(id)?.avatar ?? null,
-      ratedCount: counts[index],
+      seen: seenByFriend[index],
     }))
     .sort((a, b) => a.displayName.localeCompare(b.displayName, 'de'));
 }

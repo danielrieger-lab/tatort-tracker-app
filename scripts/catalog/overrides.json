@@ -21,7 +21,8 @@
   },
   "episodes": {
     "1115": {
-      "team": "Das Team (Sonderfolge)"
+      "team": "Faber und Team",
+      "city": "Dortmund"
     }
   },
   "_hinweis_lineups": "'lineups': zusammengefasste Teams nach Besetzung aufteilen. Schlüssel = Team im Katalog, darin neuer Teamname -> Ermittler-Texte der Folgen (Vergleich ohne Groß-/Kleinschreibung, Akzente, führendes '|' und Klammerzusätze; bei gemeinsamen Folgen zählt der Teil vor/nach ' / '). Folgen ohne passende Besetzung bleiben beim ursprünglichen Team und erscheinen im Bericht.",
@@ -48,6 +49,9 @@
       ],
       "Faber und Kossik": [
         "Faber und Kossik"
+      ],
+      "Faber und Bönisch": [
+        "Faber und Bönisch"
       ]
     },
     "Borowski, Jung, Brandt und Sahin": {

@@ -19,8 +19,8 @@ import {
   categoryAverages,
   formatScore,
   RANKINGS,
-  rankFor,
-  ratedSummary,
+  formatPercent,
+  seenSummary,
   type RankingKey,
 } from '@/lib/statistics';
 import { useSession } from '@/providers/session-provider';
@@ -47,11 +47,11 @@ export default function ProfileScreen() {
   const [savingAvatar, setSavingAvatar] = useState(false);
 
   const summary = useMemo(
-    () => (episodes && ratings ? ratedSummary(episodes, ratings, todayIso()) : null),
+    () => (episodes && ratings ? seenSummary(episodes, ratings, todayIso()) : null),
     [episodes, ratings]
   );
   const average = ratings ? averageOverall(ratings) : null;
-  const rank = rankFor(summary?.percent ?? 0);
+  const rank = summary?.rank ?? { short: '', title: '' };
 
   const entries = useMemo(() => {
     if (!open || !episodes || !ratings) return [];
@@ -79,7 +79,7 @@ export default function ProfileScreen() {
     }
   };
 
-  const percentText = `${(summary?.percent ?? 0).toFixed(1).replace('.', ',')} %`;
+  const percentText = formatPercent(summary?.percent ?? 0);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>

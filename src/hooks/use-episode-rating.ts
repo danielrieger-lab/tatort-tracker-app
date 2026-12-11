@@ -107,7 +107,7 @@ function fromRow(row: RatingRow): RatingState {
 }
 
 /**
- * Eigene Bewertung und private Notiz einer Folge.
+ * Eigene Bewertung, Kommentar (für Freunde) und private Notiz einer Folge.
  * Änderungen erscheinen sofort und werden kurz verzögert in Supabase gespeichert;
  * beim Verlassen des Screens wird Ausstehendes sofort gespeichert.
  */
@@ -117,12 +117,14 @@ export function useEpisodeRating(episodeId: number) {
 
   const [rating, setRating] = useState<RatingState>(EMPTY);
   const [note, setNoteState] = useState('');
+  const [privateNote, setPrivateNoteState] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [status, setStatus] = useState<SaveStatus>('idle');
 
   const pendingRating = useRef<RatingState | null>(null);
   const pendingNote = useRef<string | null>(null);
+  const pendingPrivateNote = useRef<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Laden
@@ -130,7 +132,7 @@ export function useEpisodeRating(episodeId: number) {
     if (!userId) return;
     let active = true;
     (async () => {
-      const [ratingResult, noteResult] = await Promise.all([
+      const [ratingResult, noteResult, privateResult] = await Promise.all([
         supabase
           .from('ratings')
           .select('case_quality, team_rating, direction, suspense, scariness, first_seen, last_seen, watch_count, favorite_character, hated_character')
@@ -143,14 +145,21 @@ export function useEpisodeRating(episodeId: number) {
           .eq('user_id', userId)
           .eq('episode_id', episodeId)
           .maybeSingle(),
+        supabase
+          .from('private_notes')
+          .select('body')
+          .eq('user_id', userId)
+          .eq('episode_id', episodeId)
+          .maybeSingle(),
       ]);
       if (!active) return;
-      const error = ratingResult.error ?? noteResult.error;
+      const error = ratingResult.error ?? noteResult.error ?? privateResult.error;
       if (error) {
         setLoadError(error.message);
       } else {
         if (ratingResult.data) setRating(fromRow(ratingResult.data as RatingRow));
         setNoteState((noteResult.data?.body as string | undefined) ?? '');
+        setPrivateNoteState((privateResult.data?.body as string | undefined) ?? '');
       }
       setIsLoading(false);
     })();
@@ -167,9 +176,11 @@ export function useEpisodeRating(episodeId: number) {
     if (!userId) return;
     const nextRating = pendingRating.current;
     const nextNote = pendingNote.current;
+    const nextPrivateNote = pendingPrivateNote.current;
     pendingRating.current = null;
     pendingNote.current = null;
-    if (nextRating === null && nextNote === null) return;
+    pendingPrivateNote.current = null;
+    if (nextRating === null && nextNote === null && nextPrivateNote === null) return;
 
     setStatus('saving');
     const errors: string[] = [];
@@ -196,6 +207,18 @@ export function useEpisodeRating(episodeId: number) {
       if (error) {
         errors.push(error.message);
         pendingNote.current ??= nextNote;
+      }
+    }
+
+    if (nextPrivateNote !== null) {
+      const { error } = nextPrivateNote.trim()
+        ? await supabase
+            .from('private_notes')
+            .upsert({ user_id: userId, episode_id: episodeId, body: nextPrivateNote }, { onConflict: 'user_id,episode_id' })
+        : await supabase.from('private_notes').delete().eq('user_id', userId).eq('episode_id', episodeId);
+      if (error) {
+        errors.push(error.message);
+        pendingPrivateNote.current ??= nextPrivateNote;
       }
     }
 
@@ -239,5 +262,14 @@ export function useEpisodeRating(episodeId: number) {
     [scheduleSave]
   );
 
-  return { rating, note, update, setNote, isLoading, loadError, status, retry: flush };
+  const setPrivateNote = useCallback(
+    (value: string) => {
+      setPrivateNoteState(value);
+      pendingPrivateNote.current = value;
+      scheduleSave();
+    },
+    [scheduleSave]
+  );
+
+  return { rating, note, update, setNote, privateNote, setPrivateNote, isLoading, loadError, status, retry: flush };
 }

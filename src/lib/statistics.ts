@@ -74,16 +74,42 @@ const RANKS: [number, string, string][] = [
 ];
 
 export function rankFor(percent: number) {
-  const [, short, title] = RANKS.find(([threshold]) => percent >= threshold) ?? RANKS[RANKS.length - 1];
+  // wie angezeigt runden: 19,96 % wird als "20,0 %" gezeigt und zählt dann auch als 20 %
+  const shown = Math.round(percent * 10) / 10;
+  const [, short, title] = RANKS.find(([threshold]) => shown >= threshold) ?? RANKS[RANKS.length - 1];
   return { short, title };
 }
 
-/** Wie in der PWA: bewertete Fälle im Verhältnis zu allen bereits ausgestrahlten. */
-export function ratedSummary(episodes: Episode[], ratings: StatRating[], today: string) {
-  const aired = new Set(episodes.filter((e) => !e.airDate || e.airDate <= today).map((e) => e.id));
-  const rated = ratings.filter((rating) => aired.has(rating.episodeId)).length;
-  const percent = aired.size ? (rated / aired.size) * 100 : 0;
-  return { rated, total: aired.size, percent };
+/**
+ * Fortschritt für den Dienstgrad: gesehene Fälle im Verhältnis zu allen bereits ausgestrahlten.
+ * - "gesehen" heißt: gesehen-Zähler mindestens 1 (Sterne allein sind nicht nötig)
+ * - Fall = Folgennummer: ORF-Doppelfolgen (a/b) zählen wie in der PWA als ein Fall,
+ *   gesehen ist er, sobald einer der beiden Teile gesehen ist
+ * - noch nicht ausgestrahlte Folgen zählen weder oben noch unten mit
+ */
+export function seenSummary(
+  episodes: Pick<Episode, 'id' | 'episodeNumber' | 'airDate'>[],
+  seen: Pick<StatRating, 'episodeId' | 'watchCount'>[],
+  today: string
+) {
+  const caseOf = new Map<number, number>();
+  for (const episode of episodes) {
+    if (!episode.airDate || episode.airDate <= today) caseOf.set(episode.id, episode.episodeNumber);
+  }
+  const total = new Set(caseOf.values()).size;
+  const seenCases = new Set<number>();
+  for (const rating of seen) {
+    const caseNumber = caseOf.get(rating.episodeId);
+    if (caseNumber !== undefined && rating.watchCount > 0) seenCases.add(caseNumber);
+  }
+  const rated = seenCases.size;
+  const percent = total ? (rated / total) * 100 : 0;
+  return { rated, total, percent, rank: rankFor(percent) };
+}
+
+/** Prozent wie angezeigt (eine Nachkommastelle), damit Anzeige und Dienstgrad nie auseinanderlaufen. */
+export function formatPercent(percent: number) {
+  return `${percent.toFixed(1).replace('.', ',')} %`;
 }
 
 export const CATEGORY_LABELS = [

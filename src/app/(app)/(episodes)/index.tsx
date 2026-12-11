@@ -8,12 +8,16 @@ import { useFloatingTabBarInset } from '@/components/pwa-tab-bar';
 import { SearchField } from '@/components/search-field';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { Fonts, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useCatalog } from '@/hooks/use-catalog';
 import { useMyRatings } from '@/hooks/use-my-ratings';
 import { useTheme } from '@/hooks/use-theme';
 import { normalizeSearch, searchableText, todayIso } from '@/lib/catalog';
 import type { Episode } from '@/lib/types';
+
+/** Platzhalter in der Liste für die Suchleiste, die beim Scrollen oben haften bleibt. */
+const SEARCH_ITEM = 'search' as const;
+type ListItem = typeof SEARCH_ITEM | Episode;
 
 export default function EpisodesScreen() {
   const theme = useTheme();
@@ -46,17 +50,23 @@ export default function EpisodesScreen() {
     await Promise.all([refresh(), reloadRatings()]);
   }, [refresh, reloadRatings]);
 
-  // Suchfeld ganz oben, bleibt beim Scrollen stehen
-  const searchBar = (
-    <View style={[styles.searchBar, { paddingTop: insets.top + Spacing.two }]}>
-      <SearchField value={query} onChangeText={setQuery} placeholder="Nummer, Titel, Jahr, Team, Stadt" />
+  const listData = useMemo<ListItem[]>(() => [SEARCH_ITEM, ...filtered], [filtered]);
+
+  const searchField = <SearchField value={query} onChangeText={setQuery} placeholder="Nummer, Titel, Jahr, Team, Stadt" />;
+
+  // Kopf mit App-Titel: scrollt mit der Liste weg
+  const titleHeader = (
+    <View style={styles.titleHeader}>
+      <ThemedText style={styles.eyebrow}>Alle Fälle</ThemedText>
+      <ThemedText style={styles.appTitle}>Tatort Tracker</ThemedText>
     </View>
   );
 
   if (!episodes) {
     return (
-      <ThemedView style={styles.container}>
-        {searchBar}
+      <ThemedView style={[styles.container, { paddingTop: insets.top }]}>
+        {titleHeader}
+        <View style={styles.searchBar}>{searchField}</View>
         <View style={styles.center}>
         {error ? (
           <>
@@ -80,32 +90,40 @@ export default function EpisodesScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      {searchBar}
-      <FlatList
-        data={filtered}
-        keyExtractor={(episode) => String(episode.id)}
-        renderItem={({ item }) => (
-          <EpisodeRow
-            episode={item}
-            rating={ratings.get(item.id)}
-            isUpcoming={item.airDate != null && item.airDate > today}
-            onPress={openEpisode}
-          />
-        )}
-        ItemSeparatorComponent={() => (
-          <View style={styles.separator} />
-        )}
-        ListHeaderComponent={
-          <ThemedText type="small" themeColor="textSecondary" style={styles.count}>
-            {filtered.length === episodes.length
-              ? `${episodes.length.toLocaleString('de-DE')} Folgen`
-              : `${filtered.length.toLocaleString('de-DE')} von ${episodes.length.toLocaleString('de-DE')} Folgen`}
-          </ThemedText>
+      {/* Statusleisten-Bereich: verdeckt den wegscrollenden Titel */}
+      <View style={[styles.statusBarCover, { height: insets.top, backgroundColor: theme.background }]} />
+      <FlatList<ListItem>
+        data={listData}
+        keyExtractor={(item) => (item === SEARCH_ITEM ? SEARCH_ITEM : String(item.id))}
+        ListHeaderComponent={titleHeader}
+        // Index 0 ist der Titel-Kopf, Index 1 die Suchleiste
+        stickyHeaderIndices={[1]}
+        renderItem={({ item }) =>
+          item === SEARCH_ITEM ? (
+            <View style={[styles.searchBar, { backgroundColor: theme.background }]}>
+              {searchField}
+              <ThemedText type="small" themeColor="textSecondary" style={styles.count}>
+                {filtered.length === episodes.length
+                  ? `${episodes.length.toLocaleString('de-DE')} Folgen`
+                  : `${filtered.length.toLocaleString('de-DE')} von ${episodes.length.toLocaleString('de-DE')} Folgen`}
+              </ThemedText>
+              {filtered.length === 0 && (
+                <ThemedText themeColor="textSecondary" style={styles.centerText}>
+                  Keine Folge gefunden.
+                </ThemedText>
+              )}
+            </View>
+          ) : (
+            <EpisodeRow
+              episode={item}
+              rating={ratings.get(item.id)}
+              isUpcoming={item.airDate != null && item.airDate > today}
+              onPress={openEpisode}
+            />
+          )
         }
-        ListEmptyComponent={
-          <ThemedText themeColor="textSecondary" style={styles.centerText}>
-            Keine Folge gefunden.
-          </ThemedText>
+        ItemSeparatorComponent={({ leadingItem }: { leadingItem: ListItem }) =>
+          leadingItem === SEARCH_ITEM ? null : <View style={styles.separator} />
         }
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{ paddingBottom: bottomInset + Spacing.three }}
@@ -141,15 +159,40 @@ const styles = StyleSheet.create({
     padding: Spacing.two,
   },
   count: {
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
+    paddingHorizontal: Spacing.one,
+    paddingTop: Spacing.two,
+  },
+  statusBarCover: {
+    zIndex: 2,
+  },
+  titleHeader: {
+    paddingHorizontal: 20,
+    paddingTop: Spacing.three,
+    paddingBottom: Spacing.two,
+    gap: Spacing.one,
+    width: '100%',
+    maxWidth: MaxContentWidth,
+    alignSelf: 'center',
+  },
+  eyebrow: {
+    fontFamily: Fonts.black,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+  },
+  appTitle: {
+    fontFamily: Fonts.black,
+    fontSize: 40,
+    lineHeight: 44,
   },
   separator: {
     height: 12,
   },
   searchBar: {
     paddingHorizontal: Spacing.three,
-    paddingBottom: Spacing.two,
+    paddingTop: Spacing.two,
+    paddingBottom: Spacing.three,
     width: '100%',
     maxWidth: MaxContentWidth,
     alignSelf: 'center',

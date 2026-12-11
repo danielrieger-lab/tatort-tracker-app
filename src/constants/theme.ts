@@ -28,6 +28,9 @@ const PwaColors = {
   navIcon: '#2e1456',
   /** Statistik-Menü und Profilbild-Ring auf der Profilseite */
   menu: '#9f75ce',
+  /** noch nicht gesehene Folgen in der Liste: dunkles Anthrazit, Schrift bleibt weiß */
+  unrated: '#1c1b21',
+  unratedBorder: 'rgba(255, 255, 255, 0.12)',
   /** Bedienfeld auf der Social-Seite */
   panel: '#5a4079',
   /** dunkle Schrift auf hellem Lila (Freundeskarten) */

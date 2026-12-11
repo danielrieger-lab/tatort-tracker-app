@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-10T13:30:24.085Z",
+ "generatedAt": "2026-12-10T15:58:51.533Z",
  "source": {
   "license": "CC BY-SA 4.0",
   "attribution": "Daten aus der deutschsprachigen Wikipedia (Liste der Tatort-Folgen, Liste der Tatort-Ermittler und Folgenartikel)",
@@ -122,12 +122,6 @@
    "region": "Weimar",
    "broadcaster": "MDR",
    "wikipedia_title": "Lessing und Dorn"
-  },
-  {
-   "name": "Das Team (Sonderfolge)",
-   "region": "Nordrhein-Westfalen",
-   "broadcaster": "WDR",
-   "wikipedia_title": "Tatort (Dortmund)"
   },
   {
    "name": "Tschiller und Gümer",
@@ -599,6 +593,12 @@
   },
   {
    "name": "Faber und Kossik",
+   "region": "Dortmund",
+   "broadcaster": "WDR",
+   "wikipedia_title": "Tatort (Dortmund)"
+  },
+  {
+   "name": "Faber und Bönisch",
    "region": "Dortmund",
    "broadcaster": "WDR",
    "wikipedia_title": "Tatort (Dortmund)"
@@ -101024,8 +101024,8 @@
    "investigators": "Faber und Bönisch (Gastauftritt: Krusenstern)",
    "teams": [
     {
-     "team": "Das Team (Sonderfolge)",
-     "city": "Nordrhein-Westfalen"
+     "team": "Faber und Bönisch",
+     "city": "Dortmund"
     }
    ],
    "notes": "Improvisierte Folge, Unterstützung durch die Hauptkommissare Rettenbach, Mitschowski, Ziesing und Möller sowie KOK'in Krusenstern aus Münster, Gastauftritt von NRW-Ministerpräsident Armin Laschet. Krusenstern wird in dieser Folge ermordet (vgl. Folgen 1113 und 1143).",

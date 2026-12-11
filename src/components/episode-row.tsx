@@ -26,13 +26,13 @@ export const EpisodeRow = memo(function EpisodeRow({ episode, rating, isUpcoming
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Folge ${formatEpisodeNumber(episode)}: ${episode.title}`}
+      accessibilityLabel={`Folge ${formatEpisodeNumber(episode)}: ${episode.title}${watched ? ', gesehen' : ', noch nicht gesehen'}`}
       onPress={() => onPress(episode)}
       style={({ pressed }) => [
         styles.row,
         {
-          backgroundColor: pressed ? theme.backgroundSelected : watched ? theme.viewed : theme.backgroundElement,
-          borderColor: watched ? theme.viewedBorder : theme.border,
+          backgroundColor: pressed ? theme.backgroundSelected : watched ? theme.viewed : theme.unrated,
+          borderColor: watched ? theme.viewedBorder : theme.unratedBorder,
         },
       ]}>
       <View style={[styles.number, { backgroundColor: theme.backgroundElement, borderColor: theme.border }]}>
