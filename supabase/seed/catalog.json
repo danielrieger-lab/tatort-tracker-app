@@ -1,10 +1,10 @@
 {
- "generatedAt": "2026-12-11T13:06:02.472Z",
+ "generatedAt": "2026-12-16T01:00:01.108Z",
  "source": {
   "license": "CC BY-SA 4.0",
   "attribution": "Daten aus der deutschsprachigen Wikipedia (Liste der Tatort-Folgen, Liste der Tatort-Ermittler und Folgenartikel)",
   "lists": {
-   "Liste der Tatort-Folgen": "2026-12-10T16:09:44Z",
+   "Liste der Tatort-Folgen": "2026-12-14T13:07:20Z",
    "Liste der Tatort-Ermittler": "2026-12-07T16:59:48Z"
   }
  },
@@ -93020,7 +93020,7 @@
     },
     {
      "actor": "Thomas Stipsits",
-     "role": "Manfred \"Fredo\" Schimpf"
+     "role": "Manfred „Fredo“ Schimpf"
     },
     {
      "actor": "Ashley Hammer",
@@ -121980,6 +121980,10 @@
      "role": "Sonya Albrecht"
     },
     {
+     "actor": "Özgür Karadeniz",
+     "role": "Sabri Karaca"
+    },
+    {
      "actor": "Alinda Yamaci",
      "role": "Laura Karaca"
     },
@@ -121994,10 +121998,6 @@
     {
      "actor": "Dirk Ossig",
      "role": "Prof. Kerscher"
-    },
-    {
-     "actor": "Özgür Karadeniz",
-     "role": "Sabri Karaca"
     }
    ]
   },
