@@ -3,6 +3,7 @@ import { DarkTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { Colors, Fonts } from '@/constants/theme';
 import { SessionProvider, useSession } from '@/providers/session-provider';
@@ -35,9 +36,11 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={PwaTheme}>
       <StatusBar style="light" />
-      <SessionProvider>
-        <RootNavigator fontsReady={fontsLoaded || !!fontError} />
-      </SessionProvider>
+      <KeyboardProvider>
+        <SessionProvider>
+          <RootNavigator fontsReady={fontsLoaded || !!fontError} />
+        </SessionProvider>
+      </KeyboardProvider>
     </ThemeProvider>
   );
 }

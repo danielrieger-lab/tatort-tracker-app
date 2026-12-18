@@ -2,7 +2,8 @@ import { Image } from 'expo-image';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { FriendComments } from '@/components/friend-comments';
 import { useFloatingTabBarInset } from '@/components/pwa-tab-bar';
@@ -27,6 +28,8 @@ const TABS = [
 type TabKey = (typeof TABS)[number]['key'];
 
 const TEAM_IMAGE_RATIO = 1600 / 1131;
+/** Abstand zwischen Cursorzeile und Tastatur */
+const KEYBOARD_GAP = 48;
 
 export default function EpisodeDetailScreen() {
   const theme = useTheme();
@@ -69,9 +72,10 @@ export default function EpisodeDetailScreen() {
           contentStyle: { backgroundColor: theme.sheet },
         }}
       />
-      <ScrollView
+      {/* hält das aktive Textfeld beim Tippen über der Tastatur (iOS und Android) */}
+      <KeyboardAwareScrollView
         contentInsetAdjustmentBehavior="automatic"
-        automaticallyAdjustKeyboardInsets
+        bottomOffset={KEYBOARD_GAP}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         scrollIndicatorInsets={{ bottom: bottomInset }}
@@ -157,7 +161,7 @@ export default function EpisodeDetailScreen() {
             </View>
           </>
         )}
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </ThemedView>
   );
 }
