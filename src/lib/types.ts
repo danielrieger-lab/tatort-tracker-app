@@ -28,4 +28,6 @@ export type MyRating = {
   episodeId: number;
   overall: number | null;
   watchCount: number;
+  /** Zuletzt gesehen, ersatzweise Tag der Bewertung ("YYYY-MM-DD"); null = unbekannt */
+  solvedOn: string | null;
 };

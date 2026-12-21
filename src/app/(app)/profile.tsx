@@ -11,11 +11,13 @@ import { useFloatingTabBarInset } from '@/components/pwa-tab-bar';
 import { ThemedText } from '@/components/themed-text';
 import { formatMemberNumber, RING_INNER, RING_IRIS, RING_OUTER } from '@/constants/avatar';
 import { Fonts, Spacing } from '@/constants/theme';
+import { usePlacement } from '@/hooks/use-placement';
 import { useProfile } from '@/hooks/use-profile';
 import { useStatistics } from '@/hooks/use-statistics';
 import { useTheme } from '@/hooks/use-theme';
 import { chooseAvatarSource, type CropRect, loadAvatarImage, saveAvatarCrop, type SourceImage } from '@/lib/avatar';
 import { todayIso } from '@/lib/catalog';
+import { placementHint, placementTitle } from '@/lib/placement';
 import {
   averageOverall,
   buildRanking,
@@ -44,6 +46,7 @@ export default function ProfileScreen() {
   const { profile, setAvatar, saveDisplayName } = useProfile();
   const [profileOpen, setProfileOpen] = useState(false);
   const { episodes, ratings, error } = useStatistics();
+  const placement = usePlacement();
   const [open, setOpen] = useState<MenuKey | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [savingAvatar, setSavingAvatar] = useState(false);
@@ -97,6 +100,7 @@ export default function ProfileScreen() {
     }
   };
 
+  const hint = placement ? placementHint(placement) : null;
   const percentText = formatPercent(summary?.percent ?? 0);
 
   return (
@@ -119,6 +123,13 @@ export default function ProfileScreen() {
               <ThemedText style={styles.memberNumber} accessibilityLabel={`Mitgliedsnummer ${formatMemberNumber(profile.memberNumber)}`}>
                 {formatMemberNumber(profile.memberNumber)}
               </ThemedText>
+            )}
+            {/* Platz unter allen Nutzern nach gesehenen Fällen */}
+            {placement !== undefined && (
+              <View style={styles.placement} accessible>
+                <ThemedText style={styles.placementTitle}>{placementTitle(placement)}</ThemedText>
+                {hint && <ThemedText style={styles.placementHint}>{hint}</ThemedText>}
+              </View>
             )}
           </View>
 
@@ -254,6 +265,20 @@ const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 15,
     letterSpacing: 2,
+  },
+  placement: {
+    marginTop: 12,
+    paddingBottom: Spacing.two,
+  },
+  placementTitle: {
+    fontFamily: Fonts.black,
+    fontSize: 16,
+    lineHeight: 20,
+  },
+  placementHint: {
+    marginTop: 2,
+    fontSize: 12,
+    lineHeight: 15,
   },
   radar: {
     position: 'absolute',

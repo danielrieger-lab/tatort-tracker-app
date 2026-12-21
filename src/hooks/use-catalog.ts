@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { fetchCatalog, readCachedCatalog, writeCachedCatalog } from '@/lib/catalog';
+import { loadTeamImages } from '@/lib/team-images';
 import type { Episode } from '@/lib/types';
 
 // Im Speicher geteilt, damit Detailseiten die Folge ohne neue Abfrage finden.
@@ -21,6 +22,8 @@ async function loadCatalog(force: boolean) {
       const cached = await readCachedCatalog();
       if (cached?.length) publish(cached);
     }
+    // Teambilder mit aktualisieren, damit neue Bilder ohne Neustart erscheinen
+    if (force) loadTeamImages(true);
     const fresh = await fetchCatalog();
     publish(fresh);
     await writeCachedCatalog(fresh);
@@ -59,9 +62,4 @@ export function useCatalog() {
   }, []);
 
   return { episodes, error, isRefreshing, refresh };
-}
-
-export function useEpisode(id: number) {
-  const { episodes } = useCatalog();
-  return episodes?.find((episode) => episode.id === id) ?? null;
 }

@@ -4,6 +4,7 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Vie
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EpisodeRow } from '@/components/episode-row';
+import { FilterChips } from '@/components/filter-chips';
 import { useFloatingTabBarInset } from '@/components/pwa-tab-bar';
 import { SearchField } from '@/components/search-field';
 import { ThemedText } from '@/components/themed-text';
@@ -12,6 +13,7 @@ import { Fonts, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useCatalog } from '@/hooks/use-catalog';
 import { useMyRatings } from '@/hooks/use-my-ratings';
 import { useTheme } from '@/hooks/use-theme';
+import { CASE_FILTERS, matchesCaseFilter, type CaseFilter } from '@/lib/case-filter';
 import { normalizeSearch, searchableText, todayIso } from '@/lib/catalog';
 import type { Episode } from '@/lib/types';
 
@@ -24,6 +26,7 @@ export default function EpisodesScreen() {
   const { episodes, error, isRefreshing, refresh } = useCatalog();
   const { ratings, reload: reloadRatings } = useMyRatings();
   const [query, setQuery] = useState('');
+  const [caseFilter, setCaseFilter] = useState<CaseFilter | null>(null);
   const deferredQuery = useDeferredValue(query);
   const today = todayIso();
   const insets = useSafeAreaInsets();
@@ -36,11 +39,14 @@ export default function EpisodesScreen() {
 
   const filtered = useMemo(() => {
     const terms = normalizeSearch(deferredQuery).split(' ').filter(Boolean);
-    if (terms.length === 0) return index.map((entry) => entry.episode);
     return index
-      .filter((entry) => terms.every((term) => entry.text.includes(term)))
+      .filter(
+        ({ episode, text }) =>
+          terms.every((term) => text.includes(term)) &&
+          (caseFilter === null || matchesCaseFilter(caseFilter, ratings.get(episode.id), today))
+      )
       .map((entry) => entry.episode);
-  }, [index, deferredQuery]);
+  }, [index, deferredQuery, caseFilter, ratings, today]);
 
   const openEpisode = useCallback((episode: Episode) => {
     router.push({ pathname: '/episode/[id]', params: { id: String(episode.id) } });
@@ -102,6 +108,7 @@ export default function EpisodesScreen() {
           item === SEARCH_ITEM ? (
             <View style={[styles.searchBar, { backgroundColor: theme.background }]}>
               {searchField}
+              <FilterChips options={CASE_FILTERS} value={caseFilter} onChange={setCaseFilter} />
               <ThemedText type="small" themeColor="textSecondary" style={styles.count}>
                 {filtered.length === episodes.length
                   ? `${episodes.length.toLocaleString('de-DE')} Folgen`

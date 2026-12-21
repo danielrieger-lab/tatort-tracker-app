@@ -1,84 +1,65 @@
-// Erzeugt von scripts/catalog/team-images.mjs – nicht von Hand ändern.
-// Teambilder aus der PWA; bei mehreren Besetzungen das Bild der jüngsten.
-const TEAM_IMAGES: Record<string, number> = {
-  "Azadi und Kulina": require('@/assets/images/teams/azadi-und-kulina.webp'),
-  "Ballauf und Schenk": require('@/assets/images/teams/ballauf-und-schenk.webp'),
-  "Batic und Leitmayr": require('@/assets/images/teams/batic-und-leitmayr.webp'),
-  "Batu": require('@/assets/images/teams/batu.webp'),
-  "Berlinger": require('@/assets/images/teams/berlinger.webp'),
-  "Berlinger und Rascher": require('@/assets/images/teams/berlinger-und-rascher.webp'),
-  "Bienzle und Gächter": require('@/assets/images/teams/bienzle.webp'),
-  "Blum": require('@/assets/images/teams/blum.webp'),
-  "Blum und Perlmann": require('@/assets/images/teams/blum-und-perlmann.webp'),
-  "Borowski": require('@/assets/images/teams/borowski.webp'),
-  "Borowski und Brandt": require('@/assets/images/teams/borowski-und-brandt.webp'),
-  "Borowski und Jung": require('@/assets/images/teams/borowski-und-jung.webp'),
-  "Borowski und Şahin": require('@/assets/images/teams/borowski-und-sahin.webp'),
-  "Brinkmann": require('@/assets/images/teams/brinkmann.webp'),
-  "Bülow": require('@/assets/images/teams/bulow.webp'),
-  "Burg und Gertsch": require('@/assets/images/teams/von-burg-und-gertsch.webp'),
-  "Buvak und Hammermann": require('@/assets/images/teams/buvak-und-hammermann.webp'),
-  "Casstorff und Holicek": require('@/assets/images/teams/casstorff-und-holicek.webp'),
-  "Dellwo": require('@/assets/images/teams/dellwo.webp'),
-  "Dellwo und Sänger": require('@/assets/images/teams/dellwo-und-sanger.webp'),
-  "Ehrlicher und Kain": require('@/assets/images/teams/ehrlicher-und-kain.webp'),
-  "Eisner": require('@/assets/images/teams/eisner.webp'),
-  "Eisner und Fellner": require('@/assets/images/teams/eisner-und-fellner.webp'),
-  "Faber und Herzog": require('@/assets/images/teams/faber-und-herzog.webp'),
-  "Faber und Kossik": require('@/assets/images/teams/faber-und-kossik.webp'),
-  "Faber, Bönisch und Dalay": require('@/assets/images/teams/faber-bonisch-und-dalay.webp'),
-  "Faber, Bönisch, Dalay und Kossik": require('@/assets/images/teams/faber-bonisch-dalay-und-kossik.webp'),
-  "Faber, Bönisch, Dalay und Pawlak": require('@/assets/images/teams/faber-bonisch-dalay-und-pawlak.webp'),
-  "Faber, Bönisch, Pawlak und Herzog": require('@/assets/images/teams/faber-bonisch-pawlak-und-herzog.webp'),
-  "Faber, Pawlak und Herzog": require('@/assets/images/teams/faber-pawlak-und-herzog.webp'),
-  "Falke": require('@/assets/images/teams/falke.webp'),
-  "Falke und Grosz": require('@/assets/images/teams/falke-und-grosz.webp'),
-  "Falke und Lorenz": require('@/assets/images/teams/falke-und-lorenz.webp'),
-  "Falke und Schmitt": require('@/assets/images/teams/falke-und-schmitt.webp'),
-  "Flemming und Koch": require('@/assets/images/teams/flemming-und-koch.webp'),
-  "Flemming, Koch und Ballauf": require('@/assets/images/teams/flemming-koch-und-ballauf.webp'),
-  "Flückiger und Ritschard": require('@/assets/images/teams/fluckiger-und-ritschard.webp'),
-  "Funck, Schaffert und Grewel": require('@/assets/images/teams/funck-schaffert-und-grewel.webp'),
-  "Gorniak, Winkler und Schnabel": require('@/assets/images/teams/gorniak-winkler-und-schnabel.webp'),
-  "Grandjean und Ott": require('@/assets/images/teams/grandjean-und-ott.webp'),
-  "Hellmann und Ritter": require('@/assets/images/teams/hellmann-und-ritter.webp'),
-  "Janneke und Brix": require('@/assets/images/teams/janneke-und-brix.webp'),
-  "Kant und Varanasi": require('@/assets/images/teams/kant-und-varanasi.webp'),
-  "Kappl und Deininger": require('@/assets/images/teams/kappl-und-deininger.webp'),
-  "Karow und Bonard": require('@/assets/images/teams/karow-und-bonard.webp'),
-  "Lannert und Bootz": require('@/assets/images/teams/lannert-und-bootz.webp'),
-  "Lessing und Dorn": require('@/assets/images/teams/lessing-und-dorn.webp'),
-  "Lindholm": require('@/assets/images/teams/lindholm.webp'),
-  "Lindholm und Schmitz": require('@/assets/images/teams/lindholm-und-schmitz.webp'),
-  "Lürsen": require('@/assets/images/teams/lursen.webp'),
-  "Lürsen und Stedefreund": require('@/assets/images/teams/lursen-und-stedefreund.webp'),
-  "Moormann und Selb": require('@/assets/images/teams/moormann-und-selb.webp'),
-  "Murot": require('@/assets/images/teams/murot.webp'),
-  "Odenthal": require('@/assets/images/teams/odenthal.webp'),
-  "Odenthal und Kopper": require('@/assets/images/teams/odenthal-und-kopper.webp'),
-  "Odenthal und Stern": require('@/assets/images/teams/stern-und-odenthal.webp'),
-  "Odenthal, Kopper und Stern": require('@/assets/images/teams/odenthal-kopper-und-stern.webp'),
-  "Ritter und Stark": require('@/assets/images/teams/ritter-und-stark.webp'),
-  "Roiter und Zorowski": require('@/assets/images/teams/roiter-und-zorowski.webp'),
-  "Rubin und Karow": require('@/assets/images/teams/rubin-und-karow.webp'),
-  "Saalfeld und Keppler": require('@/assets/images/teams/saalfeld-und-keppler.webp'),
-  "Şahin und Krieger": require('@/assets/images/teams/sahin-und-krieger.webp'),
-  "Sänger": require('@/assets/images/teams/sanger.webp'),
-  "Schimanski und Thanner": require('@/assets/images/teams/schimanski-und-thanner.webp'),
-  "Schürk, Hölzer, Baumann und Heinrich": require('@/assets/images/teams/schurk-holzer-baumann-und-heinrich.webp'),
-  "Sieland, Gorniak und Schnabel": require('@/assets/images/teams/sieland-gorniak-und-schnabel.webp'),
-  "Sommer": require('@/assets/images/teams/sommer.webp'),
-  "Steier und Mey": require('@/assets/images/teams/steier-und-mey.webp'),
-  "Stellbrink und Marx": require('@/assets/images/teams/stellbrink-und-marx.webp'),
-  "Stoever und Brockmöller": require('@/assets/images/teams/stoever-und-brockmoller.webp'),
-  "Thiel und Boerne": require('@/assets/images/teams/thiel-und-boerne.webp'),
-  "Tobler und Berg": require('@/assets/images/teams/tobler-und-berg.webp'),
-  "Voss": require('@/assets/images/teams/voss.webp'),
-  "Voss und Rathgeber": require('@/assets/images/teams/voss-und-rathgeber.webp'),
-  "Voss und Ringelhahn": require('@/assets/images/teams/voss-und-ringelhahn.webp'),
-  "Winkler und Schnabel": require('@/assets/images/teams/winkler-und-schnabel.webp'),
-};
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect, useSyncExternalStore } from 'react';
 
-export function teamImage(team: string): number | null {
-  return TEAM_IMAGES[team] ?? null;
+import { supabase } from '@/lib/supabase';
+
+// Teambilder liegen im öffentlichen Supabase-Bucket "team-images"; teams.image nennt die Datei.
+// Neue Bilder brauchen so keinen neuen App-Build. Die Zuordnung Team -> Datei wird lokal
+// gespeichert, die Bilder selbst hält expo-image im Cache (Dateinamen enthalten einen Hash).
+const BUCKET = 'team-images';
+const CACHE_KEY = 'team-images-v1';
+
+type TeamImages = Record<string, string>;
+
+let images: TeamImages | null = null;
+let loadPromise: Promise<void> | null = null;
+const listeners = new Set<() => void>();
+
+function publish(next: TeamImages) {
+  images = next;
+  listeners.forEach((listener) => listener());
+}
+
+/** Lädt die Zuordnung Team -> Bild; ohne force nur einmal pro App-Start. */
+export function loadTeamImages(force = false): Promise<void> {
+  if (!force && loadPromise) return loadPromise;
+  loadPromise = (async () => {
+    if (!images) {
+      try {
+        const raw = await AsyncStorage.getItem(CACHE_KEY);
+        if (raw) publish(JSON.parse(raw) as TeamImages);
+      } catch {
+        // Cache ist optional
+      }
+    }
+    const { data, error } = await supabase.from('teams').select('name, image').not('image', 'is', null);
+    if (error) throw new Error(error.message);
+    const fresh: TeamImages = Object.fromEntries((data ?? []).map((row) => [row.name, row.image]));
+    publish(fresh);
+    await AsyncStorage.setItem(CACHE_KEY, JSON.stringify(fresh)).catch(() => {});
+  })().catch(() => {
+    loadPromise = null; // beim nächsten Aufruf erneut versuchen
+  });
+  return loadPromise;
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function imageUrl(file: string) {
+  return supabase.storage.from(BUCKET).getPublicUrl(file).data.publicUrl;
+}
+
+/** Bildquelle des Teams für expo-image, oder null, wenn es (noch) kein Bild gibt. */
+export function useTeamImage(team: string | null | undefined): { uri: string } | null {
+  const current = useSyncExternalStore(subscribe, () => images);
+  useEffect(() => {
+    loadTeamImages();
+  }, []);
+  const file = team ? current?.[team] : undefined;
+  return file ? { uri: imageUrl(file) } : null;
 }

@@ -12,11 +12,13 @@ import { SegmentedTabs } from '@/components/segmented-tabs';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Fonts, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useEpisode } from '@/hooks/use-catalog';
-import { useEpisodeRating } from '@/hooks/use-episode-rating';
+import { useCatalog } from '@/hooks/use-catalog';
+import { useCommunityAverage } from '@/hooks/use-community-average';
+import { overallOf, useEpisodeRating } from '@/hooks/use-episode-rating';
 import { useTheme } from '@/hooks/use-theme';
-import { fetchCast, formatDate, formatEpisodeNumber, wikipediaUrl } from '@/lib/catalog';
-import { teamImage } from '@/lib/team-images';
+import { fetchCast, formatDate, formatEpisodeNumber, teamCaseNumber, wikipediaUrl } from '@/lib/catalog';
+import { formatScore } from '@/lib/statistics';
+import { useTeamImage } from '@/lib/team-images';
 import type { CastMember, EpisodeTeam } from '@/lib/types';
 
 const TABS = [
@@ -36,9 +38,11 @@ export default function EpisodeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const episodeId = Number(id);
   const bottomInset = useFloatingTabBarInset();
-  const episode = useEpisode(episodeId);
+  const { episodes } = useCatalog();
+  const episode = episodes?.find((entry) => entry.id === episodeId) ?? null;
   // Bewertung und Kommentar teilen sich Zustand und Speichern – Reiterwechsel verliert nichts.
   const ratingState = useEpisodeRating(episodeId);
+  const communityAverage = useCommunityAverage(episodeId, ratingState.status);
   const [tab, setTab] = useState<TabKey>('rating');
   const [cast, setCast] = useState<CastMember[] | null>(null);
   const [castError, setCastError] = useState<string | null>(null);
@@ -53,7 +57,7 @@ export default function EpisodeDetailScreen() {
     };
   }, [episodeId]);
 
-  if (!episode) {
+  if (!episodes || !episode) {
     return (
       <ThemedView type="sheet" style={styles.center}>
         <ActivityIndicator color={theme.text} />
@@ -61,7 +65,9 @@ export default function EpisodeDetailScreen() {
     );
   }
 
-  const airLine = [formatDate(episode.airDate), episode.broadcaster].filter(Boolean).join(' · ');
+  // Bei mehreren Teams jede Stadt nur einmal nennen
+  const cities = [...new Set(episode.teams.map((entry) => entry.city))];
+  const airLine = [formatDate(episode.airDate), episode.broadcaster, ...cities].filter(Boolean).join(' · ');
 
   return (
     <ThemedView type="sheet" style={styles.container}>
@@ -80,7 +86,7 @@ export default function EpisodeDetailScreen() {
         keyboardDismissMode="interactive"
         scrollIndicatorInsets={{ bottom: bottomInset }}
         contentContainerStyle={[styles.content, { paddingBottom: bottomInset + Spacing.four }]}>
-        {/* Kopf: Ausstrahlung, Titel, Teambild */}
+        {/* Kopf: Ausstrahlung, Sender, Stadt, Titel */}
         <View style={styles.header}>
           {airLine.length > 0 && (
             <ThemedText type="small" themeColor="textSecondary" style={styles.airLine}>
@@ -96,7 +102,14 @@ export default function EpisodeDetailScreen() {
         </View>
 
         {episode.teams.map((entry) => (
-          <TeamPicture key={entry.team} entry={entry} />
+          <View key={entry.team} style={styles.team}>
+            <TeamPicture entry={entry} />
+            <View style={styles.facts}>
+              <Fact value={`${teamCaseNumber(episodes, episode, entry.team)}.`} label="Fall des Teams" />
+              <Fact value={formatScore(overallOf(ratingState.rating))} label="Deine Bewertung" />
+              <Fact value={formatScore(communityAverage)} label="Ø aller Nutzer" />
+            </View>
+          </View>
         ))}
 
         <SegmentedTabs tabs={TABS} value={tab} onChange={setTab} />
@@ -166,29 +179,32 @@ export default function EpisodeDetailScreen() {
   );
 }
 
-/** Bild des ermittelnden Teams; ohne Bild eine Karte mit dem Teamnamen. */
+/** Bild des ermittelnden Teams (der Name steht im Bild); ohne Bild eine Karte mit dem Teamnamen. */
 function TeamPicture({ entry }: { entry: EpisodeTeam }) {
   const theme = useTheme();
-  const source = teamImage(entry.team);
-  const caption = [entry.team, entry.city].filter(Boolean).join(' · ');
+  const source = useTeamImage(entry.team);
 
   if (source == null) {
     return (
       <Card>
         <ThemedText style={styles.teamName}>{entry.team}</ThemedText>
-        {entry.city && (
-          <ThemedText type="small" themeColor="textSecondary">
-            {entry.city}
-          </ThemedText>
-        )}
       </Card>
     );
   }
   return (
-    <View style={styles.teamPicture} accessible accessibilityLabel={`Team: ${caption}`}>
+    <View accessible accessibilityLabel={`Team: ${entry.team}`}>
       <Image source={source} style={[styles.teamImage, { borderColor: theme.cardBorder }]} contentFit="cover" />
-      <ThemedText type="small" themeColor="textSecondary" style={styles.teamCaption}>
-        {caption}
+    </View>
+  );
+}
+
+/** Wert mit Beschriftung in der Zeile unter dem Teambild. */
+function Fact({ value, label }: { value: string; label: string }) {
+  return (
+    <View style={styles.fact} accessible accessibilityLabel={`${label}: ${value}`}>
+      <ThemedText style={styles.factValue}>{value}</ThemedText>
+      <ThemedText type="small" themeColor="textSecondary" style={styles.factLabel}>
+        {label}
       </ThemedText>
     </View>
   );
@@ -236,17 +252,29 @@ const styles = StyleSheet.create({
   airLine: {
     letterSpacing: 0.3,
   },
-  teamPicture: {
-    gap: Spacing.one,
+  team: {
+    gap: Spacing.two,
+  },
+  facts: {
+    flexDirection: 'row',
+    gap: Spacing.two,
+  },
+  fact: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  factValue: {
+    fontFamily: Fonts.black,
+    fontSize: 18,
+  },
+  factLabel: {
+    textAlign: 'center',
   },
   teamImage: {
     width: '100%',
     aspectRatio: TEAM_IMAGE_RATIO,
     borderRadius: 10,
     borderWidth: 1,
-  },
-  teamCaption: {
-    textAlign: 'center',
   },
   teamName: {
     fontFamily: Fonts.black,

@@ -74,19 +74,43 @@ export async function writeCachedCatalog(episodes: Episode[]) {
   }
 }
 
+type MyRatingRow = {
+  episode_id: number;
+  overall: number | string | null;
+  watch_count: number;
+  first_seen: string | null;
+  last_seen: string | null;
+  created_at: string;
+};
+
 export async function fetchMyRatings(userId: string): Promise<Map<number, MyRating>> {
-  const { data, error } = await supabase
-    .from('ratings')
-    .select('episode_id, overall, watch_count')
-    .eq('user_id', userId);
-  if (error) throw new Error(error.message);
+  const rows: MyRatingRow[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from('ratings')
+      .select('episode_id, overall, watch_count, first_seen, last_seen, created_at')
+      .eq('user_id', userId)
+      .order('episode_id')
+      .range(from, from + PAGE_SIZE - 1);
+    if (error) throw new Error(error.message);
+    rows.push(...((data ?? []) as MyRatingRow[]));
+    if (!data || data.length < PAGE_SIZE) break;
+  }
+  // Gemeinsam importierte Zeilen haben denselben Zeitstempel; er sagt nichts über das Ansehen aus.
+  const sameTimestamp = new Map<string, number>();
+  for (const row of rows) sameTimestamp.set(row.created_at, (sameTimestamp.get(row.created_at) ?? 0) + 1);
+
   return new Map(
-    (data ?? []).map((row) => [
+    rows.map((row) => [
       row.episode_id as number,
       {
         episodeId: row.episode_id as number,
         overall: row.overall === null ? null : Number(row.overall),
         watchCount: row.watch_count as number,
+        solvedOn:
+          row.last_seen ??
+          row.first_seen ??
+          (sameTimestamp.get(row.created_at) === 1 ? toLocalIso(new Date(row.created_at)) : null),
       },
     ])
   );
@@ -118,10 +142,14 @@ export function formatDate(isoDate: string | null) {
 }
 
 export function todayIso() {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${now.getFullYear()}-${month}-${day}`;
+  return toLocalIso(new Date());
+}
+
+/** Datum in der Zeitzone des Geräts als "YYYY-MM-DD" */
+function toLocalIso(date: Date) {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
 }
 
 export function teamSummary(episode: Episode) {
@@ -160,6 +188,18 @@ export function searchableText(episode: Episode) {
 }
 
 /** Folge 1 oben, neueste unten; ORF-Folgen wie "168a" direkt nach 168. */
+/** Der wievielte Fall des Teams die Folge ist (nach Erstausstrahlung, ab 1). */
+export function teamCaseNumber(episodes: Episode[], episode: Episode, team: string) {
+  const isEarlier = (other: Episode) => {
+    const a = other.airDate ?? '9999';
+    const b = episode.airDate ?? '9999';
+    if (a !== b) return a < b;
+    if (other.episodeNumber !== episode.episodeNumber) return other.episodeNumber < episode.episodeNumber;
+    return other.episodeSuffix < episode.episodeSuffix;
+  };
+  return episodes.filter((other) => other.teams.some((entry) => entry.team === team) && isEarlier(other)).length + 1;
+}
+
 export function sortEpisodes(episodes: Episode[]) {
   return [...episodes].sort(
     (a, b) => a.episodeNumber - b.episodeNumber || a.episodeSuffix.localeCompare(b.episodeSuffix)

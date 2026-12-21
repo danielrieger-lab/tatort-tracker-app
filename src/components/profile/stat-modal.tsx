@@ -4,7 +4,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } f
 import { ThemedText } from '@/components/themed-text';
 import { Fonts, Spacing } from '@/constants/theme';
 import { formatScore, type RankingEntry } from '@/lib/statistics';
-import { teamImage } from '@/lib/team-images';
+import { useTeamImage } from '@/lib/team-images';
 
 type Props = {
   title: string | null;
@@ -62,7 +62,7 @@ export function StatModal({ title, entries, empty, onClose, onOpenEpisode }: Pro
 }
 
 function TeamRow({ entry, position }: { entry: RankingEntry; position: number }) {
-  const source = teamImage(entry.team!);
+  const source = useTeamImage(entry.team);
   return (
     <View
       style={[styles.row, styles.teamRow]}

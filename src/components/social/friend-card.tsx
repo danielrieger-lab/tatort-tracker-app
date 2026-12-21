@@ -10,7 +10,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { formatEpisodeNumber } from '@/lib/catalog';
 import type { SharedHighlights } from '@/lib/shared-highlights';
 import { formatScore } from '@/lib/statistics';
-import { teamImage } from '@/lib/team-images';
+import { useTeamImage } from '@/lib/team-images';
 
 type Props = {
   width: number;
@@ -112,7 +112,7 @@ function Front({
 
 function Back({ highlights }: { highlights: SharedHighlights }) {
   const { episode, team, city } = highlights;
-  const image = team ? teamImage(team.name) : null;
+  const image = useTeamImage(team?.name);
 
   return (
     <View style={styles.columns}>

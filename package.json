@@ -48,7 +48,7 @@
     "lint": "expo lint",
     "catalog:build": "node scripts/catalog/build-catalog.mjs",
     "catalog:import": "node --env-file=.env scripts/catalog/import-catalog.mjs",
-    "catalog:team-images": "node scripts/catalog/team-images.mjs"
+    "catalog:team-images": "node --env-file=.env scripts/catalog/team-images.mjs"
   },
   "private": true
 }
