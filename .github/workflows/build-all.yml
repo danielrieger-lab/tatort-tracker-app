@@ -1,0 +1,23 @@
+# Startet iOS- und Android-Build gleichzeitig mit einem Klick.
+# Start: GitHub → Actions → "Beide Builds (iOS + Android)" → "Run workflow".
+# Die beiden Builds hängen nicht voneinander ab: schlägt einer fehl, läuft der andere weiter.
+name: Beide Builds (iOS + Android)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    name: iOS
+    uses: ./.github/workflows/ios-build.yml
+    secrets: inherit
+
+  android:
+    name: Android
+    permissions:
+      contents: write # zum Anlegen des Releases
+    uses: ./.github/workflows/android-build.yml
+    secrets: inherit

@@ -10,6 +10,7 @@ name: Android-Build (APK)
 
 on:
   workflow_dispatch:
+  workflow_call: # Aufruf durch build-all.yml
 
 permissions:
   contents: write # zum Anlegen des Releases
@@ -71,10 +72,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="android-${{ github.run_number }}"
+          # Zeitstempel statt Laufnummer: build-all.yml zählt seine Läufe selbst, die Nummern würden sich überschneiden
+          TAG="android-$(date -u +%Y%m%d-%H%M%S)"
           gh release create "$TAG" TatortTracker.apk \
             --target "${{ github.sha }}" \
-            --title "Android-Test ${{ github.run_number }} ($(date -u +%d.%m.%Y))" \
+            --title "Android-Test $(date -u +'%d.%m.%Y %H:%M') UTC" \
             --notes "APK zum direkten Installieren (Test-Signatur, nicht für den Play Store). Commit ${GITHUB_SHA::7}." \
             --latest
           echo "### Download ohne GitHub-Konto" >> "$GITHUB_STEP_SUMMARY"

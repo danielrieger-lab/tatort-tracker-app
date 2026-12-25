@@ -6,6 +6,7 @@ name: iOS-Build (Sideloadly)
 
 on:
   workflow_dispatch:
+  workflow_call: # Aufruf durch build-all.yml
 
 concurrency:
   group: ios-build
