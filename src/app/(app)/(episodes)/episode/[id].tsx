@@ -42,7 +42,7 @@ export default function EpisodeDetailScreen() {
   const episode = episodes?.find((entry) => entry.id === episodeId) ?? null;
   // Bewertung und Kommentar teilen sich Zustand und Speichern – Reiterwechsel verliert nichts.
   const ratingState = useEpisodeRating(episodeId);
-  const communityAverage = useCommunityAverage(episodeId, ratingState.status);
+  const community = useCommunityAverage(episodeId, ratingState.status);
   const [tab, setTab] = useState<TabKey>('rating');
   const [cast, setCast] = useState<CastMember[] | null>(null);
   const [castError, setCastError] = useState<string | null>(null);
@@ -107,7 +107,11 @@ export default function EpisodeDetailScreen() {
             <View style={styles.facts}>
               <Fact value={`${teamCaseNumber(episodes, episode, entry.team)}.`} label="Fall des Teams" />
               <Fact value={formatScore(overallOf(ratingState.rating))} label="Deine Bewertung" />
-              <Fact value={formatScore(communityAverage)} label="Ø aller Nutzer" />
+              <Fact
+                value={formatScore(community.average)}
+                label="Ø aller Nutzer"
+                detail={community.count == null ? undefined : ratingCountText(community.count)}
+              />
             </View>
           </View>
         ))}
@@ -198,14 +202,25 @@ function TeamPicture({ entry }: { entry: EpisodeTeam }) {
   );
 }
 
-/** Wert mit Beschriftung in der Zeile unter dem Teambild. */
-function Fact({ value, label }: { value: string; label: string }) {
+/** Woraus sich der Durchschnitt errechnet, z. B. „aus 12 Bewertungen“. */
+function ratingCountText(count: number): string {
+  if (count === 0) return 'keine Bewertungen';
+  return count === 1 ? 'aus 1 Bewertung' : `aus ${count.toLocaleString('de-DE')} Bewertungen`;
+}
+
+/** Wert mit Beschriftung in der Zeile unter dem Teambild, optional mit kleiner Zusatzzeile. */
+function Fact({ value, label, detail }: { value: string; label: string; detail?: string }) {
   return (
-    <View style={styles.fact} accessible accessibilityLabel={`${label}: ${value}`}>
+    <View style={styles.fact} accessible accessibilityLabel={`${label}: ${value}${detail ? `, ${detail}` : ''}`}>
       <ThemedText style={styles.factValue}>{value}</ThemedText>
       <ThemedText type="small" themeColor="textSecondary" style={styles.factLabel}>
         {label}
       </ThemedText>
+      {detail && (
+        <ThemedText themeColor="textSecondary" style={styles.factDetail}>
+          {detail}
+        </ThemedText>
+      )}
     </View>
   );
 }
@@ -268,6 +283,11 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   factLabel: {
+    textAlign: 'center',
+  },
+  factDetail: {
+    fontSize: 11,
+    lineHeight: 14,
     textAlign: 'center',
   },
   teamImage: {

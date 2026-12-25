@@ -124,13 +124,6 @@ export default function ProfileScreen() {
                 {formatMemberNumber(profile.memberNumber)}
               </ThemedText>
             )}
-            {/* Platz unter allen Nutzern nach gesehenen Fällen */}
-            {placement !== undefined && (
-              <View style={styles.placement} accessible>
-                <ThemedText style={styles.placementTitle}>{placementTitle(placement)}</ThemedText>
-                {hint && <ThemedText style={styles.placementHint}>{hint}</ThemedText>}
-              </View>
-            )}
           </View>
 
           <Pressable
@@ -187,6 +180,14 @@ export default function ProfileScreen() {
           <ThemedText type="small" style={styles.status}>
             {status ?? error}
           </ThemedText>
+        )}
+
+        {/* Platz unter allen Nutzern nach gesehenen Fällen */}
+        {placement !== undefined && (
+          <View style={styles.placement} accessible>
+            <ThemedText style={styles.placementTitle}>{placementTitle(placement)}</ThemedText>
+            {hint && <ThemedText style={styles.placementHint}>{hint}</ThemedText>}
+          </View>
         )}
       </ScrollView>
 
@@ -267,18 +268,21 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
   },
   placement: {
-    marginTop: 12,
-    paddingBottom: Spacing.two,
+    marginTop: Spacing.four,
+    paddingHorizontal: Spacing.four,
+    alignItems: 'center',
   },
   placementTitle: {
     fontFamily: Fonts.black,
     fontSize: 16,
     lineHeight: 20,
+    textAlign: 'center',
   },
   placementHint: {
     marginTop: 2,
     fontSize: 12,
     lineHeight: 15,
+    textAlign: 'center',
   },
   radar: {
     position: 'absolute',
