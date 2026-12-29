@@ -1,10 +1,10 @@
 {
- "generatedAt": "2026-12-22T12:28:02.829Z",
+ "generatedAt": "2026-12-29T13:21:04.733Z",
  "source": {
   "license": "CC BY-SA 4.0",
   "attribution": "Daten aus der deutschsprachigen Wikipedia (Liste der Tatort-Folgen, Liste der Tatort-Ermittler und Folgenartikel)",
   "lists": {
-   "Liste der Tatort-Folgen": "2026-12-20T19:35:38Z",
+   "Liste der Tatort-Folgen": "2026-12-27T19:18:29Z",
    "Liste der Tatort-Ermittler": "2026-12-07T16:59:48Z"
   }
  },
@@ -119168,7 +119168,7 @@
      "city": "Münster"
     }
    ],
-   "notes": "Letzter Auftritt von Staatsanwätin Wilhelmine Klemm",
+   "notes": "Letzter Auftritt von Staatsanwältin Wilhelmine Klemm",
    "wikipedia_title": "Tatort: Die Erfindung des Rades",
    "cast": [
     {
@@ -122490,7 +122490,48 @@
    ],
    "notes": null,
    "wikipedia_title": "Tatort: Zwei minus Eins gleich Null",
-   "cast": []
+   "cast": [
+    {
+     "actor": "Mark Waschke",
+     "role": "Robert Karow"
+    },
+    {
+     "actor": "Boris Aljinovic",
+     "role": "Felix Stark"
+    },
+    {
+     "actor": "Jasmin Tabatabai",
+     "role": "Sara Taghavi"
+    },
+    {
+     "actor": "Dietrich Hollinderbäumer",
+     "role": "Karows Vater"
+    },
+    {
+     "actor": "Axel Werner",
+     "role": "Karl Menning"
+    },
+    {
+     "actor": "Monika Oschek",
+     "role": "Schwester Barbara"
+    },
+    {
+     "actor": "Johanna Polley",
+     "role": "Nancy Bauer"
+    },
+    {
+     "actor": "Jessica Maderski",
+     "role": "Marion Kunz"
+    },
+    {
+     "actor": "Nils Lange",
+     "role": "Jochen Menning"
+    },
+    {
+     "actor": "Waldemar Müller",
+     "role": "Rainer Kolb"
+    }
+   ]
   },
   {
    "episode_number": 1358,
@@ -122574,6 +122615,42 @@
      "role": "Spusi"
     }
    ]
+  },
+  {
+   "episode_number": 1359,
+   "episode_suffix": "",
+   "orf_exclusive": false,
+   "title": "Engelsgesichter",
+   "broadcaster": "SWR",
+   "air_date": "2027-02-07",
+   "investigators": "Tobler und Berg",
+   "teams": [
+    {
+     "team": "Tobler und Berg",
+     "city": "Freiburg"
+    }
+   ],
+   "notes": "–",
+   "wikipedia_title": "Tatort: Engelsgesichter",
+   "cast": []
+  },
+  {
+   "episode_number": 1360,
+   "episode_suffix": "",
+   "orf_exclusive": false,
+   "title": "Der sichere Tod",
+   "broadcaster": "BR",
+   "air_date": "2027-02-14",
+   "investigators": "Buvak und Hammermann",
+   "teams": [
+    {
+     "team": "Buvak und Hammermann",
+     "city": "München"
+    }
+   ],
+   "notes": "–",
+   "wikipedia_title": "Tatort: Der sichere Tod",
+   "cast": []
   }
  ]
 }
