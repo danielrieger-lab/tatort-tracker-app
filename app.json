@@ -43,6 +43,15 @@
           "cameraPermission": "Tatort Tracker braucht die Kamera, damit du ein Foto deines Auges als Profilbild aufnehmen kannst.",
           "microphonePermission": false
         }
+      ],
+      "expo-sharing",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Tatort Tracker braucht Zugriff auf deine Fotos, damit du ein Profilbild auswählen kannst.",
+          "savePhotosPermission": "Tatort Tracker legt die Karten deines Wrapped in deinen Fotos ab.",
+          "granularPermissions": []
+        }
       ]
     ],
     "experiments": {

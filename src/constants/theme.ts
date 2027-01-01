@@ -43,10 +43,11 @@ export const Colors = { light: PwaColors, dark: PwaColors } as const;
 
 export type ThemeColor = keyof typeof PwaColors;
 
-/** Futura wie in der PWA: "Black" für Überschriften und Buttons, "Light" für Fließtext. */
+/** Futura wie in der PWA: "Black" für Überschriften und Buttons, "Light" für Fließtext; "hand" für Post-its. */
 export const Fonts = {
   black: 'FuturaBlack',
   light: 'FuturaLight',
+  hand: 'Caveat',
   mono: Platform.select({ ios: 'ui-monospace', web: 'var(--font-mono)', default: 'monospace' }),
 } as const;
 

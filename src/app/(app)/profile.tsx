@@ -10,11 +10,14 @@ import { StatModal } from '@/components/profile/stat-modal';
 import { useFloatingTabBarInset } from '@/components/pwa-tab-bar';
 import { ThemedText } from '@/components/themed-text';
 import { formatMemberNumber, RING_INNER, RING_IRIS, RING_OUTER } from '@/constants/avatar';
+import { Paper, paperColor } from '@/components/wrapped/post-it';
+import { WrappedModal } from '@/components/wrapped/wrapped-modal';
 import { Fonts, Spacing } from '@/constants/theme';
 import { usePlacement } from '@/hooks/use-placement';
 import { useProfile } from '@/hooks/use-profile';
 import { useStatistics } from '@/hooks/use-statistics';
 import { useTheme } from '@/hooks/use-theme';
+import { useWrapped } from '@/hooks/use-wrapped';
 import { chooseAvatarSource, type CropRect, loadAvatarImage, saveAvatarCrop, type SourceImage } from '@/lib/avatar';
 import { todayIso } from '@/lib/catalog';
 import { placementHint, placementTitle } from '@/lib/placement';
@@ -37,6 +40,10 @@ const MENU: MenuKey[] = ['best', 'worst', 'teams', 'worstTeams', 'cities', 'wors
 // Maße der PWA (Mobilansicht)
 const LINE_Y = 115;
 const RADAR = 230;
+const WRAPPED_WIDTH = 132;
+const WRAPPED_HEIGHT = 74;
+/** So weit ragt das Post-it ins Menü; darunter beginnt dessen erste Zeile. */
+const WRAPPED_OVERLAP = 30;
 
 export default function ProfileScreen() {
   const theme = useTheme();
@@ -47,6 +54,8 @@ export default function ProfileScreen() {
   const [profileOpen, setProfileOpen] = useState(false);
   const { episodes, ratings, error } = useStatistics();
   const placement = usePlacement();
+  const wrapped = useWrapped(episodes);
+  const [wrappedOpen, setWrappedOpen] = useState(false);
   const [open, setOpen] = useState<MenuKey | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [savingAvatar, setSavingAvatar] = useState(false);
@@ -149,6 +158,21 @@ export default function ProfileScreen() {
           <View pointerEvents="none" style={styles.verticalLine} />
         </View>
 
+        {/* Post-it, das halb auf dem Menü klebt und den Jahresrückblick öffnet */}
+        {wrapped && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Dein Wrapped ${wrapped.title} öffnen`}
+            onPress={() => setWrappedOpen(true)}
+            style={({ pressed }) => [styles.wrappedNote, pressed && styles.menuPressed]}>
+            <Paper size={WRAPPED_WIDTH} height={WRAPPED_HEIGHT} color={paperColor(0)}>
+              <ThemedText allowFontScaling={false} style={styles.wrappedText}>
+                {`Dein Wrapped\n${wrapped.title}`}
+              </ThemedText>
+            </Paper>
+          </Pressable>
+        )}
+
         <View style={[styles.menu, { backgroundColor: theme.menu }]}>
           {MENU.map((key) => (
             <Pressable
@@ -191,6 +215,9 @@ export default function ProfileScreen() {
         )}
       </ScrollView>
 
+      {wrappedOpen && wrapped && (
+        <WrappedModal wrapped={wrapped} displayName={profile?.displayName ?? ''} onClose={() => setWrappedOpen(false)} />
+      )}
       <ProfileSheet
         visible={profileOpen}
         displayName={profile?.displayName ?? ''}
@@ -344,6 +371,22 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffff',
     opacity: 0.95,
     zIndex: 2,
+  },
+  wrappedNote: {
+    alignSelf: 'flex-start',
+    marginLeft: 30,
+    marginTop: WRAPPED_OVERLAP - WRAPPED_HEIGHT,
+    marginBottom: -WRAPPED_OVERLAP,
+    transform: [{ rotate: '-5deg' }],
+    zIndex: 4,
+  },
+  wrappedText: {
+    marginTop: 5,
+    fontFamily: Fonts.hand,
+    fontSize: 22,
+    lineHeight: 23,
+    color: '#2b1745',
+    textAlign: 'center',
   },
   menu: {
     width: '90%',

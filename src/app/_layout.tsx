@@ -31,6 +31,7 @@ export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     [Fonts.black]: require('@/assets/fonts/FuturaBlack.ttf'),
     [Fonts.light]: require('@/assets/fonts/FuturaLight.ttf'),
+    [Fonts.hand]: require('@expo-google-fonts/caveat/700Bold/Caveat_700Bold.ttf'),
   });
 
   return (
